@@ -28,6 +28,8 @@ public final class Workspace {
     @ObservationIgnored private var pendingTempDeletions: [(url: URL, generation: Int)] = []
     /// The live transcription attempt per recording id; older completions are ignored.
     @ObservationIgnored private var transcriptionAttempts: [UUID: UUID] = [:]
+    /// Receives no review data, only whether this is the first confirmed delivery in this library.
+    @ObservationIgnored public var onFeedbackAcknowledged: ((Bool) -> Void)?
     @ObservationIgnored public var voice: (any VoiceCapturing)?
     @ObservationIgnored public var transcriber: (any Transcribing)?
     @ObservationIgnored public var threads: (any ThreadService)?
@@ -1632,6 +1634,9 @@ public final class Workspace {
 
     private func markSent(batchId: String, canvasId: UUID, receipt: DeliveryReceipt) {
         stagedAttachments[batchId] = nil
+        guard let entry = canvas(canvasId)?.outbox.first(where: { $0.id == batchId }) else { return }
+        let newlyAcknowledged = entry.state != .sent
+        let first = !document.canvases.contains { $0.outbox.contains { $0.state == .sent } }
         mutateCanvas(canvasId) { canvas in
             guard let index = canvas.outbox.firstIndex(where: { $0.id == batchId }) else { return }
             canvas.outbox[index].state = .sent
@@ -1645,6 +1650,7 @@ public final class Workspace {
                 }
             }
         }
+        if newlyAcknowledged { onFeedbackAcknowledged?(first) }
     }
 
     public enum ReconcileResult: Equatable, Sendable {

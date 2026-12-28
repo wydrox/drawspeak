@@ -1,0 +1,11 @@
+# Optional Drawspeak product analytics (draft)
+
+Project: EU PostHog 421657 only, dashboard 1254245. No activation or native distribution is authorized by this patch. The app builds with telemetry disabled unless privacy review is explicitly completed in source, environment is `preview` or `production`, an appropriate project ingestion token is supplied through build configuration, **and** the adult user voluntarily enables it in Settings. Debug builds deliberately send nothing.
+
+- `feedback_package_sent`: an individual feedback package changes to confirmed Sent, after actual delivery acknowledgement or reconciliation. Failed/unconfirmed attempts and repeat acknowledgements do not count.
+- `first_review_completed`: the first such transition in a library with no earlier confirmed package; also once per opt-in epoch. No backfill when enabling. Restoring/deleting libraries can make this an approximation. Multi-part feedback sends are counted as individual acknowledged packages, not individual review comments.
+- Waitlist and TestFlight invitation acceptance belong to external signup/invitation flows and are not implemented here.
+
+The request carries only the event name, environment, anonymous random local installation identifier, the ingestion token, and disabled GeoIP/person-profile switches. No SDK, autocapture, screen replay, account identity, thread identity, message IDs, file paths, URLs, audio, transcripts, canvas or review content. Direct HTTPS necessarily reveals an IP address to the recipient; confirm processor settings, retention, privacy notice and App Store disclosure before enabling. Opt-out cancels in-progress best-effort tasks, removes local identifier, and sends no future events; it cannot retract already delivered events. No queued retries and no effect on feedback delivery.
+
+Before enabling: resolve the existing embedded provider-key public-release blocker (ADR 0008), verify privacy disclosures and approve the explicit code gate; review localized strings; run Xcode 27 / Swift 6.4 build, package tests and iPad simulator end-to-end acknowledged/failed/reconciled delivery and opt-out; use a separate preview build and synthetic data; confirm the correct EU project; verify event schema and production environment dashboard filters. Deploy no release or enable any setting until those checks pass.

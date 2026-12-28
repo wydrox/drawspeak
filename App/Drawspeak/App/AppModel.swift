@@ -104,6 +104,9 @@ final class AppModel {
     }
 
     private func configure(_ workspace: Workspace) {
+        workspace.onFeedbackAcknowledged = { firstReview in
+            ProductAnalytics.shared.acknowledged(firstReview: firstReview)
+        }
         workspace.voice = recorder
         workspace.transcriber = ElevenLabsTranscriber()
         workspace.autoVoiceEnabled = { UserDefaults.standard.bool(forKey: AppPreferences.autoVoice) }
