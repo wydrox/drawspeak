@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(AppPreferences.pullFollowUpsAdditive) private var pullFollowUpsAdditive = true
     @State private var path: [SettingsRoute] = []
     @State private var supportChatOpen = false
+    @AppStorage(ProductAnalytics.consentKey) private var analyticsConsent = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -48,6 +49,20 @@ struct SettingsView: View {
                 }
 
                 T3ConnectionSection(connection: model.connection) { path.append(.pairing) }
+
+                if ProductAnalytics.shared.configured {
+                    Section {
+                        Toggle("Share optional product analytics", isOn: Binding(
+                            get: { analyticsConsent },
+                            set: { value in
+                                analyticsConsent = value
+                                ProductAnalytics.shared.consentChanged(value)
+                            }
+                        ))
+                    } footer: {
+                        Text("Off by default. Sends only confirmed feedback milestone counts and a random local identifier to PostHog in the EU. Network requests expose an IP address to the recipient; no review content, audio, account details or thread identifiers are sent. Turning it off stops future events and removes the local identifier.")
+                    }
+                }
 
                 Section("About") {
                     if supportChatURL != nil {

@@ -54,6 +54,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.developer-tools
+        DSPostHogProjectToken: $(DRAWSPEAK_POSTHOG_PROJECT_TOKEN)
+        DSPostHogEnvironment: $(DRAWSPEAK_POSTHOG_ENVIRONMENT)
         DSElevenLabsAPIKey: $(ELEVENLABS_API_KEY)
         DSAnthropicAPIKey: $(ANTHROPIC_API_KEY)
         NSMicrophoneUsageDescription: Drawspeak records your spoken comment about the part of the screen you marked.

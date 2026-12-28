@@ -33,6 +33,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>DSAnthropicAPIKey</key>
 	<string>$(ANTHROPIC_API_KEY)</string>
+	<key>DSPostHogEnvironment</key>
+	<string>$(DRAWSPEAK_POSTHOG_ENVIRONMENT)</string>
+	<key>DSPostHogProjectToken</key>
+	<string>$(DRAWSPEAK_POSTHOG_PROJECT_TOKEN)</string>
 	<key>DSElevenLabsAPIKey</key>
 	<string>$(ELEVENLABS_API_KEY)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
