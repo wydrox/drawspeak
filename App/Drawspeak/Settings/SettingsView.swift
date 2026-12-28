@@ -1,5 +1,6 @@
 import DrawspeakCore
 import SwiftUI
+import SafariServices
 
 struct SettingsView: View {
     let model: AppModel
@@ -10,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(AppPreferences.refineWithClaude) private var refineWithClaude = true
     @AppStorage(AppPreferences.pullFollowUpsAdditive) private var pullFollowUpsAdditive = true
     @State private var path: [SettingsRoute] = []
+    @State private var supportChatOpen = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -48,6 +50,10 @@ struct SettingsView: View {
                 T3ConnectionSection(connection: model.connection) { path.append(.pairing) }
 
                 Section("About") {
+                    if supportChatURL != nil {
+                    Button("Support chat") { supportChatOpen = true }
+                    Text("AI helps with general questions. Other requests go to our team. Do not include private reviews or pairing codes.").font(.caption)
+                    }
                     LabeledContent("Version", value: Bundle.main.versionDescription)
                 }
             }
@@ -77,5 +83,23 @@ struct SettingsView: View {
         .tint(.primary)
         .frame(idealHeight: ShellMetrics.settingsHeight)
         .presentationSizing(.form.fitted(horizontal: false, vertical: true))
+        .sheet(isPresented: $supportChatOpen) {
+            if let url = supportChatURL { SupportChatSafari(url: url) }
+        }
     }
+}
+
+private struct SupportChatSafari: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        SFSafariViewController(url: url)
+    }
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
+}
+
+private var supportChatURL: URL? {
+    // Public website routing identifier for the anonymous Chatwoot chat. No account data or history token is added.
+    var components = URLComponents(string: "https://support.wyderka.cc/widget")
+    components?.queryItems = [URLQueryItem(name: "website_token", value: "hEAk1gdJwvxMKLJ1QJJ7Cyfu")]
+    return components?.url
 }
